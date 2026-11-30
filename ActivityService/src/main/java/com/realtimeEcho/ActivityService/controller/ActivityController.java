@@ -32,4 +32,5 @@ public class ActivityController {
         return ResponseEntity.status(HttpStatus.ACCEPTED)
                 .body(new PublishResponse("Activity published", event.getEventId()));
     }
+    
 }
