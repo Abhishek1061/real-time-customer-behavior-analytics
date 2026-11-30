@@ -22,19 +22,29 @@ public class ActivityProducerService {
     private final ObjectMapper objectMapper;
 
     public ActivityEvent publish(ActivityRequest request) {
+        String identity = hasText(request.getUsername())
+                ? request.getUsername()
+                : hasText(request.getAnonymousVisitorId())
+                        ? request.getAnonymousVisitorId()
+                        : "anonymous-" + (hasText(request.getSessionId()) ? request.getSessionId() : UUID.randomUUID());
+
         ActivityEvent event = ActivityEvent.builder()
                 .eventId(UUID.randomUUID().toString())
                 .userId(request.getUserId())
-                .username(request.getUsername())
+                .username(identity)
                 .action(request.getAction())
-                .page(request.getPage())
+                .page(hasText(request.getPage()) ? request.getPage() : request.getPageUrl())
                 .metadataJson(toJson(request))
                 .eventTime(request.getTimestamp() == null ? Instant.now() : request.getTimestamp())
                 .build();
 
-        String key = request.getUsername();
+        String key = identity;
         kafkaTemplate.send(topic, key, event);
         return event;
+    }
+
+    private boolean hasText(String value) {
+        return value != null && !value.isBlank();
     }
 
     private String toJson(ActivityRequest request) {

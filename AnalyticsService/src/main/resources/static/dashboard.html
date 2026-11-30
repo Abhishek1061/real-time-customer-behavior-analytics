@@ -1,0 +1,80 @@
+<!doctype>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Realtime Customer Analytics</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f4f7fb; color: #172033; }
+        header { background: #172033; color: white; padding: 20px 32px; }
+        main { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+        .grid { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; }
+        .card { background: white; border-radius: 10px; padding: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; border-bottom: 1px solid #e7ebf2; padding: 10px; }
+        #summary li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e7ebf2; }
+        .status { color: #77dda0; }
+        @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Realtime Customer Behavior Analytics</h1>
+        <span class="status">Live</span>
+    </header>
+    <main>
+        <div class="grid">
+            <section class="card">
+                <h2>Action Summary</h2>
+                <ul id="summary"></ul>
+            </section>
+            <section class="card">
+                <h2>Recent Activity</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Visitor</th>
+                            <th>Action</th>
+                            <th>Page</th>
+                        </tr>
+                    </thead>
+                    <tbody id="events"></tbody>
+                </table>
+            </section>
+        </div>
+    </main>
+    <script>
+        const apiBase = "http://localhost:8082/analytics";
+
+        async function refresh() {
+            const [eventsResponse, summaryResponse] = await Promise.all([
+                fetch(apiBase),
+                fetch(apiBase + "/summary/actions")
+            ]);
+            const events = await eventsResponse.json();
+            const summary = await summaryResponse.json();
+
+            document.getElementById("summary").innerHTML = Object.entries(summary)
+                .map(([action, count]) => "<li><span>" + action + "</span><strong>" + count + "</strong></li>")
+                .join("");
+
+            document.getElementById("events").innerHTML = events.slice(0, 30).map(function (event) {
+                return "<tr><td>" + new Date(event.eventTime).toLocaleString() +
+                    "</td><td>" + escapeHtml(event.username) +
+                    "</td><td>" + escapeHtml(event.action) +
+                    "</td><td>" + escapeHtml(event.page || "-") + "</td></tr>";
+            }).join("");
+        }
+
+        function escapeHtml(value) {
+            const element = document.createElement("div");
+            element.textContent = value == null ? "" : String(value);
+            return element.innerHTML;
+        }
+
+        refresh();
+        setInterval(refresh, 3000);
+    </script>
+</body>
+</html>

@@ -11,8 +11,10 @@ import lombok.Setter;
 public class ActivityRequest {
     private Long userId;
 
-    @NotBlank(message = "username is required")
     private String username;
+    private String anonymousVisitorId;
+    private String sessionId;
+    private String pageUrl;
 
     @NotBlank(message = "action is required")
     private String action;

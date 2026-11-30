@@ -1,0 +1,23 @@
+<!doctype>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Realtime Echo Tracking Demo</title>
+</head>
+<body>
+    <h1>Realtime Echo Demo Website</h1>
+    <p>This page demonstrates an external website using the tracking script.</p>
+
+    <button id="view-product" data-track="PRODUCT_VIEW">View Product</button>
+    <button id="add-to-cart" data-track="ADD_TO_CART">Add to Cart</button>
+    <button id="checkout" data-track="CHECKOUT_STARTED">Start Checkout</button>
+
+    <script>
+        window.RealtimeEchoConfig = {
+            collectorUrl: "http://localhost:8081/activities"
+        };
+    </script>
+    <script src="http://localhost:8081/tracking.js"></script>
+</body>
+</html>
